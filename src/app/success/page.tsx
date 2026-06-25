@@ -16,34 +16,36 @@ export default async function SuccessPage({
   const formatted = formatAmount(amount);
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 p-8 shadow-sm text-center">
-        <div className="mx-auto mb-5 h-20 w-20 rounded-full bg-emerald-100 flex items-center justify-center">
+    <main className="min-h-screen bg-paper flex items-center justify-center px-5">
+      <div className="w-full max-w-md bg-card rounded-2xl border border-blush p-9 shadow-[0_1px_3px_rgba(28,25,23,0.04)] text-center animate-rise">
+        <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-sage/12 flex items-center justify-center">
           <svg
-            className="h-12 w-12 text-emerald-500"
+            className="h-11 w-11 text-sage"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth={3}
+            strokeWidth={2.5}
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="M20 6 9 17l-5-5" />
+            <path className="check-path" d="M20 6 9 17l-5-5" />
           </svg>
         </div>
 
-        <h1 className="text-2xl font-bold text-gray-900">Payment received 🎉</h1>
+        <h1 className="font-display text-3xl font-semibold text-ink">
+          Payment received
+        </h1>
 
         {formatted && (
-          <p className="mt-3 text-4xl font-bold text-gray-900">${formatted}</p>
+          <p className="mt-4 font-display text-5xl font-semibold text-ink">
+            ${formatted}
+          </p>
         )}
 
-        <p className="mt-4 text-gray-500">
-          Thanks — Matt will be in touch with your photos!
-        </p>
+        <p className="mt-4 text-muted">Matt will send your photos shortly.</p>
 
         {mock === '1' && (
-          <p className="mt-6 text-xs text-gray-400">
+          <p className="mt-7 text-xs text-muted/70">
             Demo mode — no real charge.
           </p>
         )}

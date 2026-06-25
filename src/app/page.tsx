@@ -36,12 +36,12 @@ export default function Home() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Something went wrong. Try again.');
+        setError(data.error || 'That didn\u2019t go through. Check the amount and try again.');
         return;
       }
       setUrl(data.url);
     } catch {
-      setError('Network error. Check your connection and try again.');
+      setError('That didn\u2019t go through. Check the amount and try again.');
     } finally {
       setLoading(false);
     }
@@ -63,78 +63,83 @@ export default function Home() {
     setCopied(false);
   }
 
-  const smsBody = `Hi ${name}, here's your secure payment link for ${
-    description || 'wedding photography'
-  }: ${url}`;
+  const smsBody = `Hi ${name} \u2014 here's your secure link to pay for your wedding photos: ${url}`;
   const smsHref = `sms:${phone}&body=${encodeURIComponent(smsBody)}`;
 
+  const labelCls =
+    'block text-xs tracking-wider uppercase text-muted mb-2';
+  const inputCls =
+    'w-full h-[52px] px-4 rounded-xl border border-blush bg-card text-ink placeholder:text-muted/50 focus:border-clay focus:ring-2 focus:ring-clay/15 outline-none transition';
+
   return (
-    <main className="min-h-screen bg-gray-50 flex justify-center px-4 py-8">
+    <main className="min-h-screen bg-paper flex justify-center px-5 py-10">
       <div className="w-full max-w-md">
         {/* Header */}
-        <header className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+        <header className="text-center mb-9">
+          <h1 className="font-display text-4xl font-semibold text-ink tracking-tight">
             ShootPay
           </h1>
-          <p className="mt-1 text-gray-500">
+          <p className="mt-1.5 text-sm text-muted">
             Get paid before you leave the venue.
           </p>
         </header>
 
         {!url ? (
           /* Form */
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Amount owed
-            </label>
-            <div className="relative mb-4">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl text-gray-400">
-                $
-              </span>
+          <div className="bg-card rounded-2xl border border-blush p-6 shadow-[0_1px_3px_rgba(28,25,23,0.04)]">
+            {/* Hero amount */}
+            <div className="mb-8">
+              <label className={`${labelCls} text-center`}>Amount owed</label>
+              <div className="flex items-center justify-center gap-1">
+                <span className="font-display text-4xl text-muted leading-none pb-2">
+                  $
+                </span>
+                <input
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  inputMode="decimal"
+                  placeholder="0"
+                  aria-label="Amount owed"
+                  className="font-display text-6xl font-semibold text-ink text-center bg-transparent outline-none w-full max-w-[240px] placeholder:text-blush"
+                />
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <label className={labelCls}>Client name</label>
               <input
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                inputMode="decimal"
-                placeholder="0.00"
-                className="w-full h-16 pl-9 pr-4 text-2xl font-semibold rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                type="text"
+                placeholder="Sarah Chen"
+                className={inputCls}
               />
             </div>
 
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Client name
-            </label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              type="text"
-              placeholder="Sarah Chen"
-              className="w-full h-12 px-4 mb-4 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
-            />
+            <div className="mb-4">
+              <label className={labelCls}>Client mobile</label>
+              <input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                type="tel"
+                placeholder="+1 555 123 4567"
+                className={inputCls}
+              />
+            </div>
 
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Client mobile (for the text)
-            </label>
-            <input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              type="tel"
-              placeholder="+1 555 123 4567"
-              className="w-full h-12 px-4 mb-4 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
-            />
-
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description (optional)
-            </label>
-            <input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              type="text"
-              placeholder="Wedding photography — full day"
-              className="w-full h-12 px-4 mb-5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
-            />
+            <div className="mb-6">
+              <label className={labelCls}>Description (optional)</label>
+              <input
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                type="text"
+                placeholder="Wedding photography — full day"
+                className={`${inputCls} h-12 text-sm`}
+              />
+            </div>
 
             {error && (
-              <p className="mb-4 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
+              <p className="mb-4 text-sm text-clay bg-clay/5 rounded-lg px-3 py-2">
                 {error}
               </p>
             )}
@@ -142,66 +147,79 @@ export default function Home() {
             <button
               onClick={createLink}
               disabled={!valid || loading}
-              className="w-full h-14 rounded-xl bg-emerald-500 text-white text-lg font-semibold flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed active:bg-emerald-600 transition"
+              className="w-full h-14 rounded-2xl bg-clay text-white text-base font-medium flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:bg-clay/40 disabled:active:scale-100"
             >
               {loading ? (
-                <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <>
+                  <span className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Creating…
+                </>
               ) : (
-                <>Create Pay Link →</>
+                <>Create pay link</>
               )}
             </button>
+
+            {!valid && !loading && (
+              <p className="mt-3 text-center text-xs text-muted">
+                Enter an amount to create the link.
+              </p>
+            )}
           </div>
         ) : (
           /* Result */
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <div className="text-center mb-5">
-              <p className="text-sm text-gray-500">Payment link ready</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">
+          <div className="bg-card rounded-2xl border border-blush p-6 shadow-[0_1px_3px_rgba(28,25,23,0.04)] animate-rise">
+            <div className="text-center mb-6">
+              <p className="text-xs tracking-wider uppercase text-muted">
+                Ready to send
+              </p>
+              <p className="font-display text-5xl font-semibold text-ink mt-2">
                 ${formatAmount(amount)}
               </p>
-              <p className="text-gray-500">for {name}</p>
+              <p className="text-sm text-muted mt-1">for {name}</p>
             </div>
 
-            {/* QR */}
-            <div className="flex justify-center mb-5">
-              <div className="p-3 bg-white rounded-xl border border-gray-200">
-                <QRCodeCanvas value={url} size={180} />
+            {/* QR — framed like a print */}
+            <div className="flex justify-center mb-6">
+              <div className="p-4 bg-card rounded-2xl border border-blush">
+                <QRCodeCanvas value={url} size={172} fgColor="#1c1917" />
               </div>
             </div>
 
             {/* Copyable link */}
-            <div className="flex items-center gap-2 mb-4">
+            <div className="mb-3">
               <input
                 readOnly
                 value={url}
-                className="flex-1 h-12 px-3 text-sm rounded-xl border border-gray-200 bg-gray-50 text-gray-700 truncate"
+                aria-label="Payment link"
+                className="w-full h-12 px-3 mb-2 text-sm rounded-xl border border-blush bg-paper text-muted truncate"
               />
-              <button
-                onClick={copyLink}
-                className="h-12 px-4 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 active:bg-gray-100 whitespace-nowrap"
-              >
-                {copied ? 'Copied ✓' : 'Copy'}
-              </button>
             </div>
 
             {/* Text to client */}
             <a
               href={smsHref}
-              className="w-full h-14 rounded-xl bg-emerald-500 text-white text-lg font-semibold flex items-center justify-center mb-3 active:bg-emerald-600 transition"
+              className="w-full h-14 rounded-2xl bg-clay text-white text-base font-medium flex items-center justify-center mb-3 transition active:scale-[0.98]"
             >
-              Text to client →
+              Text to client
             </a>
 
             <button
+              onClick={copyLink}
+              className="w-full h-12 rounded-xl border border-blush text-sm font-medium text-ink transition active:scale-[0.98] mb-1"
+            >
+              {copied ? <span className="text-sage">Copied ✓</span> : 'Copy link'}
+            </button>
+
+            <button
               onClick={reset}
-              className="w-full h-11 rounded-xl text-sm font-medium text-gray-500 active:bg-gray-100"
+              className="w-full h-11 rounded-xl text-sm font-medium text-muted transition active:scale-[0.98]"
             >
               Start another
             </button>
           </div>
         )}
 
-        <p className="text-center text-xs text-gray-400 mt-6">
+        <p className="text-center text-xs text-muted/70 mt-7">
           Secure card payments powered by Stripe.
         </p>
       </div>
